@@ -1,9 +1,9 @@
 #!/bin/bash
-# Mostra o tema numa janela, sem reiniciar e sem mudar o tema padrão.
-# Uso (dentro da sessão gráfica): sudo make install && sudo ./tools/testar.sh
+# Shows the theme in a window, without rebooting or changing the default theme.
+# Usage (inside the graphical session): sudo make install && sudo ./tools/test.sh
 set -u
 
-[[ $EUID -eq 0 ]] || { echo "Execute com sudo."; exit 1; }
+[[ $EUID -eq 0 ]] || { echo "Run with sudo."; exit 1; }
 [[ -n ${DISPLAY:-} ]] || DISPLAY=:0
 export DISPLAY
 if [[ -z ${XAUTHORITY:-} && -n ${SUDO_USER:-} ]]; then
@@ -12,7 +12,7 @@ fi
 export XAUTHORITY
 
 if plymouth --ping 2>/dev/null; then
-	echo "Já existe um plymouthd em execução."
+	echo "A plymouthd is already running."
 	exit 1
 fi
 
@@ -26,6 +26,6 @@ for message in "Starting Network Manager..." "Started Bluetooth service." "Reach
 	plymouth display-message --text="$message"
 	sleep 0.8
 done
-echo "Digite qualquer senha na janela do Plymouth e pressione Enter."
-plymouth ask-for-password --prompt="Senha de teste (não é verificada)" >/dev/null
+echo "Type any password in the Plymouth window and press Enter."
+plymouth ask-for-password --prompt="Test password (it is not checked)" >/dev/null
 sleep 3
