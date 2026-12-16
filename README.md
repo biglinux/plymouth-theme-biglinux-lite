@@ -1,63 +1,68 @@
-# BigLinux Lite — tema Plymouth desenhado em C
+# BigLinux Lite: a Plymouth theme drawn in C
 
-Plugin nativo do Plymouth: não usa sequência de PNG nem o interpretador de
-scripts. O logo é vetorial (curvas embutidas no código) e todo o resto é
-calculado na hora. Só a área que muda é redesenhada, a 30 quadros por segundo.
+A native Plymouth plugin: no PNG sequence and no script interpreter. The logo
+is vector art (curves compiled into the code) and everything else is computed
+on the fly. Only the area that changes is redrawn, at 30 frames per second.
 
-## O que aparece
+![Demo: the logo forms from particles, boot messages scroll below it and the disk passphrase is typed](docs/demo.webp)
 
-- Entrada: partículas vindas dos dois lados formam o logo (só no boot).
-- Espera: dois arcos orbitando e um brilho que cruza o logo.
-- Barra de progresso real do boot; porcentagem nas atualizações.
-- Senha de disco (LUKS) e perguntas, com indicador de Caps Lock.
-- Últimas mensagens de boot (`display-message`).
+Recorded on Plymouth itself, with its X11 renderer in a virtual machine.
 
-## Compilar, testar e instalar
+## What it shows
+
+- Intro: particles from both sides form the logo (boot only).
+- Waiting: two orbiting arcs and a shine crossing the logo.
+- Real boot progress bar, with a percentage during updates.
+- Disk passphrase (LUKS) and questions, with a Caps Lock indicator.
+- The last boot messages (`display-message`).
+
+## Build, test and install
 
 ```sh
-make                      # precisa de plymouth, gcc, make e pkgconf
+make                      # needs plymouth, gcc, make and pkgconf
 sudo make install
-sudo ./tools/testar.sh    # janela de teste, sem reiniciar
-sudo systemctl enable biglinux-lite-show-log.service   # mensagens do boot
+sudo ./tools/test.sh      # test window, no reboot
+sudo systemctl enable biglinux-lite-show-log.service   # boot messages
 sudo plymouth-set-default-theme -R biglinux-lite
 ```
 
-Para voltar ao tema anterior: `sudo plymouth-set-default-theme -R biglinux`.
+The `plymouth` hook must be in `/etc/mkinitcpio.conf`, as it is on BigLinux.
+To go back to the previous theme: `sudo plymouth-set-default-theme -R biglinux`.
 
-O plugin é compilado contra a API do Plymouth instalado. Após uma atualização
-do Plymouth, recompile o pacote.
+The plugin is compiled against the installed Plymouth API. Rebuild the package
+after a Plymouth update.
 
-## Ajustes
+## Settings
 
-Em `biglinux-lite.plymouth`: `Font` e `MessageLines` (0 esconde as mensagens).
-Tamanhos, cores e tempos ficam no início de `src/render.c`.
+In `biglinux-lite.plymouth`: `Font` and `MessageLines` (0 hides the messages).
+Sizes, colors and timings are at the top of `src/render.c`.
 
-## Desenvolvimento
+## Development
 
-| Comando        | Efeito                                              |
-|----------------|-----------------------------------------------------|
-| `make preview` | gera `build/preview.mp4` sem o Plymouth (ffmpeg)    |
-| `make bench`   | mede o tempo de desenho por quadro                  |
-| `make logo`    | recria `src/logo_data.h` a partir de `assets/*.svg` |
+| Command        | Effect                                               |
+|----------------|------------------------------------------------------|
+| `make preview` | writes `build/preview.mp4` without Plymouth (ffmpeg) |
+| `make bench`   | measures the drawing time per frame                  |
+| `make logo`    | rebuilds `src/logo_data.h` from `assets/*.svg`       |
 
-`src/render.c` não depende do Plymouth; `src/plugin.c` faz a ligação.
+`src/render.c` does not depend on Plymouth; `src/plugin.c` connects the two.
 
-## Empacotamento
+## Packaging
 
-`pkgbuild/PKGBUILD` gera `plymouth-theme-biglinux-lite` (x86_64 e aarch64) a
-partir deste repositório. Instalar o pacote torna este o tema do boot e liga o
-`biglinux-lite-show-log.service`, que mostra as mensagens do systemd.
+`pkgbuild/PKGBUILD` builds `plymouth-theme-biglinux-lite` (x86_64 and aarch64)
+from this repository. Installing the package makes this the boot theme and
+enables `biglinux-lite-show-log.service`, which shows systemd's messages.
 
-Para a passagem até o Plasma Login Manager sem a tty aparecer, é preciso também
-o `plasma-login-manager-theme-biglinux` com o suporte a splash.
+Reaching Plasma Login Manager without the console showing also needs a
+`plasma-login-manager-theme-biglinux` with splash support.
 
-## Verificações
+## Checks
 
-`make` deve compilar sem avisos. `systemd-exposure.json` fixa a nota de
-exposição do `biglinux-lite-show-log.service`:
+`make` must compile without warnings. `systemd-exposure.json` pins the exposure
+score of `biglinux-lite-show-log.service`:
 
 ```sh
 systemd-analyze security --offline=yes system/biglinux-lite-show-log.service
 ```
 
-O serviço roda como root porque o `plymouthd` só atende root.
+The service runs as root because `plymouthd` only listens to root.
