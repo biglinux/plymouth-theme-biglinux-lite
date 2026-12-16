@@ -1,0 +1,24 @@
+# Maintainer: Tales A. Mendonça <talesam@gmail.com>
+
+pkgname=plymouth-theme-biglinux-lite
+pkgver=$(date +%y.%m.%d)
+pkgrel=$(date +%H%M)
+pkgdesc="BigLinux Plymouth theme drawn in C, light enough for old machines"
+arch=('x86_64' 'aarch64')
+url="https://github.com/biglinux/plymouth-theme-biglinux-lite"
+license=('MIT')
+depends=('plymouth' 'systemd')
+makedepends=('git' 'gcc' 'make' 'pkgconf')
+install=$pkgname.install
+source=("git+${url}.git")
+md5sums=('SKIP')
+
+build() {
+    make -C "$srcdir/$pkgname"
+}
+
+package() {
+    cd "$srcdir/$pkgname"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

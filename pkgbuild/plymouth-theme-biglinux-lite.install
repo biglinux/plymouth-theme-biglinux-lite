@@ -1,0 +1,26 @@
+# The package makes itself the boot splash, as plymouth-theme-biglinux does.
+
+post_install() {
+	systemctl enable biglinux-lite-show-log.service
+	plymouth-set-default-theme -R biglinux-lite
+}
+
+post_upgrade() {
+	systemctl enable biglinux-lite-show-log.service
+	# the initramfs carries a copy of the plugin: refresh it if in use
+	if [ "$(plymouth-set-default-theme)" = "biglinux-lite" ]; then
+		plymouth-set-default-theme -R biglinux-lite
+	fi
+}
+
+pre_remove() {
+	systemctl disable biglinux-lite-show-log.service
+}
+
+post_remove() {
+	if [ "$(plymouth-set-default-theme)" = "biglinux-lite" ]; then
+		theme=spinner
+		[ -d /usr/share/plymouth/themes/biglinux ] && theme=biglinux
+		plymouth-set-default-theme -R "$theme"
+	fi
+}

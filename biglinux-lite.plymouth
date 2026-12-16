@@ -1,0 +1,10 @@
+[Plymouth Theme]
+Name=BigLinux Lite
+Description=BigLinux splash drawn in C, light enough for old machines
+ModuleName=biglinux-lite
+
+[biglinux-lite]
+# Also tells mkinitcpio which font file to copy into the initramfs
+Font=Noto Sans 11
+# Lines of boot messages shown under the logo (0 to 8)
+MessageLines=4
